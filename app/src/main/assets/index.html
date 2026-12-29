@@ -191,6 +191,29 @@ $('export').onclick=async()=>{
  const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gramaj_olcum_raporlari.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note.textContent='Ürün bazlı Excel raporu indirildi.';
 };
 // Sesli komutlar: mevcut kayıt ve ölçüm fonksiyonlarını kullanır.
+// Kısa sesli geri bildirim: Web Audio API ile dosya/indirme gerektirmeden çalınır.
+let feedbackAudioContext=null;
+function unlockFeedbackAudio(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{if(!feedbackAudioContext)feedbackAudioContext=new AudioCtx();if(feedbackAudioContext.state==='suspended')feedbackAudioContext.resume().catch(()=>{});}catch(e){}
+}
+function playFeedbackTone(saved=true){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{
+  if(!feedbackAudioContext)feedbackAudioContext=new AudioCtx();
+  const ctx=feedbackAudioContext;
+  const play=()=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+   osc.type='sine';osc.frequency.setValueAtTime(saved?880:260,now);
+   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(saved?0.045:0.055,now+0.008);gain.gain.exponentialRampToValueAtTime(0.0001,now+(saved?0.055:0.105));
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+(saved?0.06:0.11));
+   osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch(e){}};
+  };
+  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
+ }catch(e){}
+}
 const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
 let voiceRecognition=null,voiceActive=false,voiceRestartTimer=null,wakeLock=null;
 function voiceStatus(message,live=false){const el=$('voiceStatus');if(!el)return;el.textContent=message;el.className='voiceStatus'+(live?' live':'');}
@@ -211,18 +234,18 @@ function spokenNumber(raw){
  return seen?totalValue+section+pending:null;
 }
 function addVoiceMeasurement(value){
- if(!Number.isInteger(value)||value<0||value>999){voiceStatus('Gramaj anlaşılamadı. Sayıyı tek başına tekrar söyle.',true);return;}
- if(total()>=100){voiceStatus('Bu ölçümde 100 kayıt tamamlandı. “Kaydet” diyerek yeni ölçüme geç.',true);return;}
+ if(!Number.isInteger(value)||value<0||value>999){playFeedbackTone(false);voiceStatus('Gramaj anlaşılamadı. Sayıyı tek başına tekrar söyle.',true);return;}
+ if(total()>=100){playFeedbackTone(false);voiceStatus('Bu ölçümde 100 kayıt tamamlandı. “Kaydet” diyerek yeni ölçüme geç.',true);return;}
  const t=$('type').value;
  if(t==='Bonfile'||t==='Izgara Tava'){
   let index=-1;
   if(t==='Bonfile'){if(value>=150&&value<170)index=0;else if(value>=170&&value<190)index=1;else if(value>=190&&value<200)index=2;else if(value>=200&&value<220)index=3;else if(value>=220&&value<250)index=4;else if(value>=250&&value<300)index=5;else if(value>=300)index=6;}
   else{if(value>=70&&value<90)index=0;else if(value>=90&&value<100)index=1;else if(value>=100&&value<110)index=2;else if(value>=110&&value<120)index=3;else if(value>=120&&value<130)index=4;else if(value>=130&&value<140)index=5;else if(value>=140&&value<=150)index=6;}
-  if(index<0){voiceStatus(value+' g, seçili '+t+' aralıklarının dışında. Kayıt eklenmedi.',true);return;}
-  bandCounts[index]=Number(bandCounts[index]||0)+1;history.push({kind:'band',key:String(index)});voiceStatus(value+' g → '+bands(t)[index]+' aralığına eklendi.',true);
+  if(index<0){playFeedbackTone(false);voiceStatus(value+' g, seçili '+t+' aralıklarının dışında. Kayıt eklenmedi.',true);return;}
+  bandCounts[index]=Number(bandCounts[index]||0)+1;history.push({kind:'band',key:String(index)});playFeedbackTone(true);voiceStatus(value+' g → '+bands(t)[index]+' aralığına eklendi.',true);
  }else{
-  if(value<5||value>25){voiceStatus(value+' g, '+t+' için 5–25 g aralığının dışında. Kayıt eklenmedi.',true);return;}
-  values.push(value);history.push({kind:'gram',value});voiceStatus(value+' g kaydedildi.',true);
+  if(value<5||value>25){playFeedbackTone(false);voiceStatus(value+' g, '+t+' için 5–25 g aralığının dışında. Kayıt eklenmedi.',true);return;}
+  values.push(value);history.push({kind:'gram',value});playFeedbackTone(true);voiceStatus(value+' g kaydedildi.',true);
  }
  render();
 }
@@ -262,16 +285,10 @@ function processVoiceCommand(raw){
  if(selected.length){voiceStatus(selected.join(' · ')+' seçildi. Gramajı söyle veya “kaydet” de.',true);return;}
  voiceStatus('Komut anlaşılamadı. Örnek: “Şenpiliç”, “Bolu kesimhane”, “Gebze tesisi”, “120”, “geri al”, “Excel indir”.',true);
 }
-function stopVoice(){voiceActive=false;clearTimeout(voiceRestartTimer);voiceRestartTimer=null;if(window.AndroidVoice){window.AndroidVoice.stopListening();}if(voiceRecognition){try{voiceRecognition.stop();}catch(e){}}if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Dinleme kapalı.');}
+function stopVoice(){voiceActive=false;clearTimeout(voiceRestartTimer);voiceRestartTimer=null;if(voiceRecognition){try{voiceRecognition.stop();}catch(e){}}if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Dinleme kapalı.');}
 async function startVoice(){
- if(window.AndroidVoice){
-  if(voiceActive)return;
-  voiceActive=true;$('voiceToggle').textContent='Dinlemeyi Durdur';$('voiceToggle').classList.add('stop');
-  voiceStatus('Mikrofon dinliyor. Tedarikçi, ürün, gramaj veya “kaydet” diyebilirsin.',true);
-  window.AndroidVoice.startListening();return;
- }
  if(!SpeechRecognitionAPI){voiceStatus('Bu tarayıcı sesli girişi desteklemiyor. Android Chrome ile dene.');return;}
- if(voiceActive)return;voiceActive=true;$('voiceToggle').textContent='Dinlemeyi Durdur';$('voiceToggle').classList.add('stop');voiceStatus('Mikrofon dinliyor. Tedarikçi, ürün, gramaj veya “kaydet” diyebilirsin.',true);
+ if(voiceActive)return;unlockFeedbackAudio();voiceActive=true;$('voiceToggle').textContent='Dinlemeyi Durdur';$('voiceToggle').classList.add('stop');voiceStatus('Mikrofon dinliyor. Tedarikçi, ürün, gramaj veya “kaydet” diyebilirsin.',true);
  if(!voiceRecognition){voiceRecognition=new SpeechRecognitionAPI();voiceRecognition.lang='tr-TR';voiceRecognition.continuous=true;voiceRecognition.interimResults=false;voiceRecognition.maxAlternatives=5;
   voiceRecognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){let best=e.results[i][0].transcript;for(let j=1;j<e.results[i].length;j++){const alt=e.results[i][j].transcript;if(spokenNumber(alt)!==null||normalizeVoiceText(alt).includes('kaydet')){best=alt;break;}}processVoiceCommand(best);}}};
   voiceRecognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Mikrofon izni verilmedi. Tarayıcı ayarlarından mikrofon iznini aç.');}else if(e.error!=='no-speech'&&e.error!=='aborted'){voiceStatus('Ses algılamada sorun oluştu; yeniden denenecek.',true);}};
@@ -284,7 +301,5 @@ $('voiceToggle').onclick=()=>voiceActive?stopVoice():startVoice();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&voiceActive&&'wakeLock' in navigator){navigator.wakeLock.request('screen').then(lock=>wakeLock=lock).catch(()=>{});}});
 window.addEventListener('pagehide',()=>{voiceActive=false;clearTimeout(voiceRestartTimer);});
 
-window.onNativeSpeechResult=function(transcript){if(voiceActive)processVoiceCommand(transcript);};
-window.onNativeSpeechError=function(message){if(voiceActive)voiceStatus(message,true);};
 render();
 </script></body></html>
