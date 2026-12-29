@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#123b35"><title>Gramaj Takip</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17211f;background:#f3f6f5}*{box-sizing:border-box}
+body{margin:0;padding:12px;max-width:560px;margin:auto}header{padding:10px 4px}h1{font-size:26px;margin:0 0 4px}.sub,.small{color:#64716e;font-size:13px}
+.panel{background:#fff;border:1px solid #dfe7e4;border-radius:18px;padding:13px;box-shadow:0 5px 18px #193c3310;margin-bottom:10px}
+label{font-size:11px;color:#64716e;display:block}input,select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #dfe7e4;border-radius:10px;font-size:14px;background:#fff;color:#17211f}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metaTitle{font-size:14px;font-weight:750;margin-bottom:8px}
+.meta{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:#50605c}.progress{height:8px;background:#e8eeec;border-radius:99px;overflow:hidden;margin:9px 0 14px}.bar{height:100%;background:#16745f;width:0}
+.display{background:#f4f7f6;border:2px solid #dce6e2;border-radius:15px;padding:12px;text-align:center;margin-bottom:12px}.value{font-size:52px;font-weight:750;line-height:1.15;min-height:60px;font-variant-numeric:tabular-nums}.unit{font-size:14px;color:#687772}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.key{height:66px;border:0;border-radius:14px;background:#edf2f0;color:#17211f;font-size:29px;font-weight:650;touch-action:manipulation}.key.alt{font-size:18px;background:#e4ebe8}.key.save{background:#176b58;color:white;font-size:18px}.key:disabled{opacity:.4}
+.quickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quickBtn{min-height:88px;border:2px solid #d6e0dc;border-radius:18px;background:#edf2f0;color:#17211f;font-size:clamp(19px,5vw,25px);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 8px;touch-action:manipulation;box-shadow:0 2px 5px #193c3308}.quickBtn small{font-size:15px;color:#176b58;background:#fff;border-radius:10px;padding:5px 10px}.quickBtn:disabled{opacity:.45}.quickBtn:active{transform:scale(.98)}.quickGrid.compactSote{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.quickGrid.compactSote .quickBtn{min-height:58px;border-width:1px;border-radius:11px;font-size:16px;padding:5px 2px;gap:3px}.quickGrid.compactSote .quickBtn small{font-size:10px;padding:3px 4px;border-radius:7px}.note{min-height:20px;color:#a33b2d;font-size:13px;margin:8px 2px 0}.cameraBox{background:#101817;border-radius:14px;overflow:hidden;position:relative;margin-top:10px}.cameraBox video{width:100%;display:block;max-height:340px;object-fit:cover}.cameraGuide{position:absolute;left:8%;right:8%;top:34%;height:32%;border:2px solid #b9f4d8;border-radius:10px;box-shadow:0 0 0 999px #0005;pointer-events:none}.cameraHint{font-size:12px;color:#64716e;margin-top:7px}.cameraResult{font-size:30px;font-weight:800;text-align:center;padding:8px;color:#176b58}.actions{display:flex;gap:8px;margin-top:10px}.action{flex:1;min-height:45px;border:1px solid #d6e0dc;border-radius:12px;background:white;font-size:13px;font-weight:700;color:#1b3932;padding:8px}.primary{background:#176b58;color:#fff;border-color:#176b58}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 8px}.sectionTitle h2{font-size:17px;margin:0}.empty{padding:17px;text-align:center;color:#7a8783;background:#fff;border:1px dashed #d5dfdb;border-radius:13px;font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}th,td{padding:9px 4px;border-bottom:1px solid #edf1ef}th:first-child,td:first-child{text-align:left}.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#f4f7f6;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:21px;color:#176b58}.stat span{font-size:12px;color:#64716e}
+.session{padding:11px;border:1px solid #e0e7e4;border-radius:12px;margin-top:8px}.sessionTop{display:flex;justify-content:space-between;gap:8px;align-items:center}.sessionName{font-weight:750;font-size:14px}.sessionDetail{font-size:12px;color:#64716e;margin-top:4px}.mini{border:1px solid #d6e0dc;background:white;border-radius:9px;padding:7px 9px;font-size:12px;font-weight:650}
+footer{text-align:center;font-size:11px;color:#78847f;padding:16px 4px}
+
+@media (max-width:600px){
+ body{padding:10px;max-width:100%}
+ header{padding:8px 4px 12px}
+ h1{font-size:28px}
+ .sub{font-size:14px;line-height:1.35}
+ .panel{padding:15px;border-radius:18px;margin-bottom:12px}
+ .metaTitle{font-size:17px}
+ .fields{grid-template-columns:1fr;gap:11px}
+ label{font-size:13px}
+ input,select{font-size:18px;min-height:52px;padding:12px;border-radius:12px}
+ .meta{font-size:15px}
+ .display{padding:14px;margin-bottom:14px}
+ .value{font-size:58px;min-height:66px}
+ .unit{font-size:15px}
+ .quickGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .quickBtn{min-height:104px;border-radius:17px;font-size:clamp(19px,5.4vw,25px);padding:10px 5px}
+ .quickBtn small{font-size:15px;padding:6px 11px}
+ .actions{gap:9px}
+ .action{min-height:54px;font-size:14px;border-radius:13px}
+ #finish{min-height:62px;font-size:16px}
+ .sectionTitle{margin-top:19px}
+ .sectionTitle h2{font-size:18px}
+ table{font-size:14px}
+ th,td{padding:11px 5px}
+}
+@media (max-width:360px){
+ .quickGrid{gap:8px}
+ .quickBtn{min-height:94px;font-size:18px}
+ .quickBtn small{font-size:13px}
+}
+
+.voicePanel{margin-top:12px;padding:12px;border:1px solid #cfe0d9;border-radius:14px;background:#f7faf8}
+.voiceTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.voiceTitle{font-size:14px;font-weight:750}
+.voiceStatus{font-size:12px;color:#64716e;margin-top:7px;line-height:1.4}
+.voiceStatus.live{color:#147452;font-weight:700}
+.voiceBtn{min-height:44px;border:0;border-radius:11px;background:#176b58;color:#fff;font-size:14px;font-weight:750;padding:9px 15px;white-space:nowrap}
+.voiceBtn.stop{background:#a33b2d}
+.voiceHelp{font-size:11px;color:#74817c;margin-top:7px;line-height:1.4}
+</style></head><body>
+<header><h1>Gramaj Takip</h1><div class="sub">Ölçümleri ayrı ayrı kaydet, hepsini tek Excel dosyasında indir.</div></header>
+<section class="panel">
+ <div class="metaTitle">Ölçüm Bilgileri</div>
+ <div class="fields">
+  <label>Ürün türü<select id="type"><option value="Sote">Sote</option><option value="Bonfile">Bonfile</option><option value="Julyen">Julyen</option><option value="Izgara Tava">Izgara Tava</option><option value="Elle Kesim Göğüs Sote">Elle Kesim Göğüs Sote</option><option value="Elle Kesim But Sote">Elle Kesim But Sote</option></select></label>
+  <label>Tesis<select id="facility"><option value="">Tesis seç</option><option value="Gebze">Gebze</option><option value="Ankara">Ankara</option></select></label>
+  <label>Tedarikçi<select id="supplier"><option value="">Tedarikçi seç</option><option value="Beypiliç">Beypiliç</option><option value="Erpiliç">Erpiliç</option><option value="Aspiliç">Aspiliç</option><option value="Şenpiliç">Şenpiliç</option><option value="Bupiliç">Bupiliç</option><option value="Gedik">Gedik</option><option value="Keskinoğlu">Keskinoğlu</option><option value="Elle Kesim Göğüs Sote">Elle Kesim Göğüs Sote</option><option value="Elle Kesim But Sote">Elle Kesim But Sote</option></select></label>
+  <label>Kesimhane<select id="slaughterhouse"><option value="">Kesimhane seç</option><option>Osmaneli</option><option>Kaynarca</option><option>Bolu</option><option>Bandırma</option><option>Söğütlü</option><option>Mudurnu</option><option>Akhisar</option><option>Uşak</option></select></label>
+  <label>KG Miktarı<input id="kg" type="text" inputmode="decimal" min="0" step="0.1" placeholder="Örn. 125,5 kg"></label>
+  <label>Ölçüm tarihi<input id="date" type="date"></label>
+ </div>
+</section>
+<section class="panel">
+ <div class="meta"><span id="count">Bu ölçüm: 0 / 100</span><span id="remaining">100 kayıt kaldı</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="display"><div class="value" id="display">0</div><div class="unit">Toplam kayıt</div></div>
+ <div class="metaTitle" style="font-size:16px;margin:2px 0 10px">Gramaj seçimi · Dokunarak say</div><div id="quickButtons" class="quickGrid"></div>
+ <div class="voicePanel">
+  <div class="voiceTop"><div class="voiceTitle">🎙️ Sesli Komut</div><button class="voiceBtn" id="voiceToggle" type="button">Dinlemeyi Başlat</button></div>
+  <div class="voiceStatus" id="voiceStatus" aria-live="polite">Dinleme kapalı. Tedarikçi, ürün, tesis, kesimhane, gramaj ve işlem komutlarını sesli verebilirsin.</div>
+  <div class="voiceHelp">Örnek: “Şenpiliç bonfile” → “240” → “235” → “kaydet”. “Bolu kesimhane”, “Gebze tesisi”, “geri al”, “Excel indir” ve “tüm kayıtları sil” komutları da kullanılabilir.</div>
+ </div>
+ <div class="actions"><button class="action" id="undo">Son Dokunuşu Geri Al</button><button class="action" id="resetDraft">Açık Ölçümü Temizle</button></div>
+ <div class="note" id="note" aria-live="polite"></div>
+ <div class="actions"><button class="action primary" id="finish">Bu Ölçümü Kaydet ve Yeni Ölçüme Geç</button></div>
+</section>
+<div class="sectionTitle"><h2>Bu ölçümde seçilenler</h2><span class="small" id="sum">0 g</span></div><div id="records" class="empty">Henüz gramaj girilmedi.</div>
+<div class="sectionTitle"><h2>Bu ölçümün aralık analizi</h2><span class="small" id="rangeType">Sote</span></div>
+<section class="panel"><table><thead><tr><th>Gramaj aralığı</th><th>Adet</th><th>Yüzde</th></tr></thead><tbody id="ranges"></tbody></table><div class="small" style="margin-top:8px">Bonfile ve Izgara Tava için seçilen aralıkların adet ve yüzdeleri gösterilir. Sote ve Julyen için gram butonlarına dokunarak sayım yapabilirsin.</div></section>
+<div class="sectionTitle"><h2>Kaydedilen ölçümler</h2><span class="small" id="savedCount">0 ölçüm</span></div>
+<section class="panel" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap"><label style="flex:1;min-width:180px">Geçmiş veriler için tarih seç<input id="historyDate" type="date"></label><button class="action" id="clearHistoryDate" type="button">Tüm Tarihleri Göster</button></section>
+<div id="sessions" class="empty">Henüz tamamlanmış ölçüm yok.</div>
+<div class="actions"><button class="action primary" id="export">Tüm Ölçümleri Tek Excel Dosyasında İndir</button></div>
+<div class="actions"><button class="action" id="undoSaved">Son Kaydedilen Ölçümü Sil</button><button class="action" id="clearAll">Tüm Kayıtları Sil</button></div>
+<footer>Kayıtlar bu cihazın aynı tarayıcısında saklanır. Önemli verileri düzenli olarak Excel'e aktar.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script>
+const STORE='gramaj_multi_sessions_v2', DRAFT='gramaj_multi_draft_v2';
+const $=id=>document.getElementById(id), note=$('note');
+let sessions=[],values=[],bandCounts={},history=[];
+try{sessions=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(sessions))sessions=[];}catch(e){sessions=[];}
+try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(d){values=Array.isArray(d.values)?d.values:[];bandCounts=d.bandCounts&&typeof d.bandCounts==='object'?d.bandCounts:{};history=Array.isArray(d.history)?d.history:[];['type','supplier','facility','slaughterhouse','kg','date'].forEach(k=>{if(d.meta&&d.meta[k]!=null)$(k).value=d.meta[k]});}}catch(e){}
+if(!localStorage.getItem(DRAFT)&&!sessions.length){try{const old=JSON.parse(localStorage.getItem('gramaj_giris_v1')||'null');const om=JSON.parse(localStorage.getItem('gramaj_giris_meta_v1')||'{}');if(Array.isArray(old)&&old.length){values=old;$('supplier').value=om.supplier||'';$('kg').value=om.kg||'';$('date').value=om.measureDate||'';}}catch(e){}}
+$('date').value ||= new Date().toISOString().slice(0,10);
+function meta(){return {type:$('type').value,product:$('type').value,supplier:$('supplier').value.trim(),facility:$('facility').value,slaughterhouse:$('slaughterhouse').value,kg:$('kg').value.trim().replace(',','.'),date:$('date').value};}
+function isDirectGramType(t){return ['Sote','Julyen','Elle Kesim Göğüs Sote','Elle Kesim But Sote'].includes(t);}
+function isElleKesim(s){return String(s||'').toLocaleLowerCase('tr-TR').startsWith('elle kesim');}
+function bands(type){
+ if(type==='Bonfile')return ['150–170 g','170–190 g','190–200 g','200–220 g','220–250 g','250–300 g','300 g üstü'];
+ if(type==='Izgara Tava')return ['70–90 g','90–100 g','100–110 g','110–120 g','120–130 g','130–140 g','140–150 g'];
+ return [];
+}
+function total(){return values.length+Object.values(bandCounts).reduce((a,b)=>a+Number(b||0),0);}
+function saveDraft(){localStorage.setItem(DRAFT,JSON.stringify({meta:meta(),values,bandCounts,history}));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const t=$('type').value, n=total();$('count').textContent=`Bu ölçüm: ${n} / 100`;$('remaining').textContent=`${Math.max(0,100-n)} kayıt kaldı`;$('bar').style.width=Math.min(100,n)+'%';$('display').textContent=n;
+ const quick=$('quickButtons');quick.classList.toggle('compactSote',t==='Sote');
+ if(t==='Bonfile'||t==='Izgara Tava'){
+  const bs=bands(t);quick.innerHTML=bs.map((label,i)=>`<button class="quickBtn" data-band="${i}" ${n>=100?'disabled':''}><span>${label}</span><small>${Number(bandCounts[i]||0)} adet</small></button>`).join('');
+ }else{
+  quick.innerHTML=Array.from({length:21},(_,i)=>i+5).map(v=>`<button class="quickBtn" data-gram="${v}" ${n>=100?'disabled':''}><span>${v} g</span><small>${values.filter(x=>x===v).length} adet</small></button>`).join('');
+ }
+ $('sum').textContent=t==='Bonfile'||t==='Izgara Tava'?`${n} adet`:`${values.reduce((a,b)=>a+b,0)} g`;
+ const items=[];if(t==='Bonfile'||t==='Izgara Tava'){bands(t).forEach((b,i)=>{const c=Number(bandCounts[i]||0);if(c)items.push(`<div class="session"><b>${b}</b><div class="small">${c} adet</div></div>`);});}
+ else {const counts={};values.forEach(v=>counts[v]=(counts[v]||0)+1);Object.keys(counts).sort((a,b)=>Number(a)-Number(b)).forEach(v=>items.push(`<div class="session"><b>${v} g</b><div class="small">${counts[v]} adet</div></div>`));}
+ $('records').className=n?'':'empty';$('records').innerHTML=n?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${items.join('')}</div>`:'Henüz seçim yapılmadı.';
+ $('rangeType').textContent=t;
+ let rows='';
+ if(t==='Bonfile'||t==='Izgara Tava') rows=bands(t).map((b,i)=>{const c=Number(bandCounts[i]||0);return `<tr><td>${b}</td><td>${c}</td><td>%${n?(c*100/n).toFixed(1).replace('.',','):'0,0'}</td></tr>`}).join('');
+ else {const list=(t==='Sote'||t==='Elle Kesim Göğüs Sote'||t==='Elle Kesim But Sote')?[{l:'10–15 g',lo:10,hi:15},{l:'8–17 g',lo:8,hi:17}]:[{l:'15–20 g',lo:15,hi:20}];rows=list.map(b=>{const c=values.filter(v=>v>=b.lo&&v<=b.hi).length;return `<tr><td>${b.l}</td><td>${c}</td><td>%${n?(c*100/n).toFixed(1).replace('.',','):'0,0'}</td></tr>`}).join('');}
+ $('ranges').innerHTML=rows;
+ const chosenDate=$('historyDate').value;
+ const visibleSessions=sessions.map((s,i)=>({s,i})).filter(({s})=>!chosenDate||s.meta.date===chosenDate);
+ $('savedCount').textContent=visibleSessions.length+' / '+sessions.length+' ölçüm';$('sessions').className=visibleSessions.length?'':'empty';
+ $('sessions').innerHTML=visibleSessions.length?visibleSessions.map(({s,i})=>{const c=Array.isArray(s.values)?s.values.length:0;const bc=s.bandCounts?Object.values(s.bandCounts).reduce((a,b)=>a+Number(b||0),0):0;return `<div class="session"><div class="sessionTop"><div class="sessionName">${esc(s.meta.type)} · ${esc(s.meta.supplier||'Tedarikçi belirtilmedi')}</div><div style="display:flex;gap:6px"><button class="mini" data-detail="${i}">Detay</button><button class="mini" data-del="${i}">Sil</button></div></div><div class="sessionDetail">${esc(s.meta.product||'')} ${s.meta.kg!==undefined&&s.meta.kg!==''?'· '+esc(String(s.meta.kg).replace('.',','))+' kg':(s.meta.batch?'· Eski parti '+esc(s.meta.batch):'')} · ${esc(s.meta.date||'')} · ${c+bc} kayıt</div><div id="history-detail-${i}" class="sessionDetail" hidden><b>Tesis:</b> ${esc(s.meta.facility||'Belirtilmedi')} · <b>Kesimhane:</b> ${esc(s.meta.slaughterhouse||'Belirtilmedi')}<br><b>KG:</b> ${esc(s.meta.kg!==undefined&&s.meta.kg!==''?String(s.meta.kg).replace('.',',')+' kg':'Belirtilmedi')}<br><b>Gramaj kayıtları:</b> ${esc((s.values||[]).join(', ')||'Aralık seçimi kullanıldı')}<br><b>Aralık adetleri:</b> ${esc(Object.entries(s.bandCounts||{}).map(([k,v])=>bands(s.meta.type)[Number(k)]+' : '+v).join(' · ')||'Yok')}<br><b>Kaydedilme:</b> ${esc(s.savedAt?new Date(s.savedAt).toLocaleString('tr-TR'):'')}</div></div>`}).join(''):(chosenDate?'Seçilen tarihte kayıtlı ölçüm yok.':'Henüz tamamlanmış ölçüm yok.');
+ saveDraft();
+}
+$('quickButtons').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(total()>=100){note.textContent='Bu ölçümde 100 kayıt tamamlandı.';return;}if(b.dataset.band!==undefined){const i=b.dataset.band;bandCounts[i]=Number(bandCounts[i]||0)+1;history.push({kind:'band',key:i});}else if(b.dataset.gram!==undefined){const v=Number(b.dataset.gram);values.push(v);history.push({kind:'gram',value:v});}note.textContent='Eklendi.';render();};
+$('undo').onclick=()=>{const h=history.pop();if(!h){if(values.length)values.pop();else{const k=Object.keys(bandCounts).filter(k=>bandCounts[k]>0).pop();if(k!==undefined)bandCounts[k]--;} }else if(h.kind==='band'){bandCounts[h.key]=Math.max(0,Number(bandCounts[h.key]||0)-1);}else{const i=values.lastIndexOf(h.value);if(i>=0)values.splice(i,1);}note.textContent='Son dokunuş geri alındı.';render();};
+$('resetDraft').onclick=()=>{if(confirm('Açık ölçümdeki seçimler temizlensin mi?')){values=[];bandCounts={};history=[];note.textContent='Açık ölçüm temizlendi.';render();}};
+['type','supplier','facility','slaughterhouse','kg','date'].forEach(id=>$(id).addEventListener('change',render));
+$('supplier').addEventListener('change',()=>{const v=$('supplier').value;if(v==='Elle Kesim Göğüs Sote'||v==='Elle Kesim But Sote')$('type').value=v;render();});
+function finishMeasurement(){if(!total()){note.textContent='Önce en az bir seçim yap.';voiceStatus('Kaydedilecek gramaj yok. Önce gramajları söyle.',true);return false;}const m=meta();sessions.push({meta:m,values:[...values],bandCounts:{...bandCounts},savedAt:new Date().toISOString()});localStorage.setItem(STORE,JSON.stringify(sessions));values=[];bandCounts={};history=[];$('supplier').value='';$('facility').value='';$('slaughterhouse').value='';$('kg').value='';$('date').value=new Date().toISOString().slice(0,10);note.textContent='Ölçüm kaydedildi. Yeni ölçüme başlayabilirsin.';render();if(typeof voiceStatus==='function')voiceStatus('Ölçüm kaydedildi. Yeni tedarikçi ve ürünü söyle.',voiceActive);return true;}
+$('finish').onclick=finishMeasurement;
+$('historyDate').addEventListener('change',render);
+$('clearHistoryDate').onclick=()=>{$('historyDate').value='';render();};
+$('sessions').onclick=e=>{const detail=e.target.closest('[data-detail]');if(detail){const panel=$('history-detail-'+detail.dataset.detail);if(panel)panel.hidden=!panel.hidden;detail.textContent=panel&&!panel.hidden?'Kapat':'Detay';return;}const b=e.target.closest('[data-del]');if(!b)return;const i=Number(b.dataset.del);if(confirm('Bu tamamlanmış ölçüm silinsin mi?')){sessions.splice(i,1);localStorage.setItem(STORE,JSON.stringify(sessions));render();}};
+$('undoSaved').onclick=()=>{if(!sessions.length){note.textContent='Silinecek kayıtlı ölçüm yok.';return;}if(confirm('Son kaydedilen ölçüm silinsin mi?')){sessions.pop();localStorage.setItem(STORE,JSON.stringify(sessions));render();note.textContent='Son kaydedilen ölçüm silindi.';}};
+$('clearAll').onclick=()=>{if(confirm('Tamamlanmış ölçümler ve açık ölçüm silinsin mi?')){sessions=[];values=[];bandCounts={};history=[];localStorage.removeItem(STORE);render();note.textContent='Kayıtlar silindi.';}};
+$('export').onclick=async()=>{
+ const all=[...sessions];if(total())all.push({meta:meta(),values:[...values],bandCounts:{...bandCounts}});if(!all.length){note.textContent='Dışa aktarılacak ölçüm yok.';return;}
+ if(typeof ExcelJS==='undefined'){note.textContent='Excel bileşeni yüklenemedi. İnternet bağlantısını kontrol edip tekrar dene.';return;}
+ const wb=new ExcelJS.Workbook();wb.creator='Gramaj Takip';wb.created=new Date();
+ const pct=(n,d)=>d?n/d:0;
+ const products=[
+  {name:'Bonfile',type:'Bonfile',labels:['150-170','170-190','190-200','200-220','220-250','250-300','300 üstü']},
+  {name:'Sote',type:'Sote',grams:Array.from({length:21},(_,i)=>i+5)},
+  {name:'Julyen',type:'Julyen',grams:Array.from({length:21},(_,i)=>i+5)},
+  {name:'Izgara Tava',type:'Izgara Tava',labels:['70-90','90-100','100-110','110-120','120-130','130-140','140-150']},
+  {name:'Elle Kesim Göğüs Sote',type:'Elle Kesim Göğüs Sote',grams:Array.from({length:21},(_,i)=>i+5)},
+  {name:'Elle Kesim But Sote',type:'Elle Kesim But Sote',grams:Array.from({length:21},(_,i)=>i+5)}
+ ];
+ for(const spec of products){
+  const list=all.filter(x=>x.meta.type===spec.type);
+  const ws=wb.addWorksheet(spec.name);let headers=['TARİH','TESİS','KESİMHANE','FİRMA','ÜRÜN','KG MİKTARI'];
+  if(spec.grams)headers.push(...spec.grams.map(String));else headers.push(...spec.labels);
+  if(spec.type==='Sote'||spec.type==='Elle Kesim Göğüs Sote'||spec.type==='Elle Kesim But Sote')headers.push('SPEKT DIŞ (%)','SPEKT İÇ (%) (10-15 GR)','8-17 ARASI SPEKT (%)');
+  if(spec.type==='Julyen')headers.push('SPEKT DIŞ (%)','SPEKT İÇ (%) (15-20 GR)');
+  if(spec.type==='Bonfile')headers.push('SPEKT DIŞ (%)','SPEKT İÇ (%) (200-250 GR)');
+  if(spec.type==='Izgara Tava')headers.push('SPEKT DIŞ (%)','SPEKT İÇ (%) (110-130 GR)');
+  ws.addRow(headers);
+  for(const s of list){
+   const vals=Array.isArray(s.values)?s.values:[],bc=s.bandCounts||{},n=vals.length+Object.values(bc).reduce((a,b)=>a+Number(b||0),0);if(!n)continue;
+   const row=[s.meta.date||'',s.meta.facility||'',s.meta.slaughterhouse||'',s.meta.supplier||'',s.meta.product||s.meta.type,s.meta.kg!==undefined?s.meta.kg:(s.meta.batch||'')];
+   let insideA=0,insideB=0;const rowPct=(a,b)=>isElleKesim(s.meta.supplier)?(b?Math.round(a*100/b):0):pct(a,b);
+   if(spec.grams){
+    for(const g of spec.grams){const c=vals.filter(v=>Number(v)===g).length;row.push(rowPct(c,n));}
+    if(spec.type==='Sote'||spec.type==='Elle Kesim Göğüs Sote'||spec.type==='Elle Kesim But Sote'){insideA=vals.filter(v=>v>=10&&v<=15).length;insideB=vals.filter(v=>v>=8&&v<=17).length;row.push(rowPct(n-insideA,n),rowPct(insideA,n),rowPct(insideB,n));}
+    else {insideA=vals.filter(v=>v>=15&&v<=20).length;row.push(rowPct(n-insideA,n),rowPct(insideA,n));}
+   }else{
+    const labels=spec.labels;
+    for(let i=0;i<labels.length;i++){const c=Number(bc[i]||0);row.push(rowPct(c,n));}
+    if(spec.type==='Bonfile')insideA=Number(bc[3]||0)+Number(bc[4]||0);
+    if(spec.type==='Izgara Tava')insideA=Number(bc[3]||0)+Number(bc[4]||0);
+    row.push(rowPct(n-insideA,n),rowPct(insideA,n));
+   }
+   ws.addRow(row);
+  }
+  ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:headers.length}};
+  ws.getRow(1).height=28;ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FF17211F'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7EFEC'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin',color:{argb:'FF7A8783'}},bottom:{style:'thin',color:{argb:'FF7A8783'}},left:{style:'thin',color:{argb:'FFB8C3BF'}},right:{style:'thin',color:{argb:'FFB8C3BF'}}};});
+  ws.columns=headers.map((h,i)=>({width:i===0?14:i===1?18:i===2?18:i===3?15:(h.includes('SPEKT')?23:11)}));
+  for(let r=2;r<=ws.rowCount;r++){const rr=ws.getRow(r);rr.height=22;rr.eachCell((c,ci)=>{c.alignment={horizontal:'center',vertical:'middle'};c.border={bottom:{style:'thin',color:{argb:'FFE0E7E4'}},left:{style:'thin',color:{argb:'FFE0E7E4'}},right:{style:'thin',color:{argb:'FFE0E7E4'}}};if(ci>=7)c.numFmt=isElleKesim(rr.getCell(4).value)?'0':'0%';});}
+ }
+ const buffer=await wb.xlsx.writeBuffer();if(window.AndroidVoice&&typeof window.AndroidVoice.saveExcelFile==='function'){const bytes=new Uint8Array(buffer);let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));const base64=btoa(binary);const saved=window.AndroidVoice.saveExcelFile('gramaj_olcum_raporlari.xlsx',base64);note.textContent=saved?'Excel dosyası İndirilenler klasörüne kaydedildi.':'Excel dosyası kaydedilemedi. Tekrar deneyin.';}else{const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gramaj_olcum_raporlari.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note.textContent='Ürün bazlı Excel raporu indirildi.';}
+};
+// Sesli komutlar: mevcut kayıt ve ölçüm fonksiyonlarını kullanır.
+// Kısa sesli geri bildirim: Web Audio API ile dosya/indirme gerektirmeden çalınır.
+let feedbackAudioContext=null;
+function unlockFeedbackAudio(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{if(!feedbackAudioContext)feedbackAudioContext=new AudioCtx();if(feedbackAudioContext.state==='suspended')feedbackAudioContext.resume().catch(()=>{});}catch(e){}
+}
+function playFeedbackTone(saved=true){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{
+  if(!feedbackAudioContext)feedbackAudioContext=new AudioCtx();
+  const ctx=feedbackAudioContext;
+  const play=()=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+   osc.type='sine';osc.frequency.setValueAtTime(saved?880:260,now);
+   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(saved?0.045:0.055,now+0.008);gain.gain.exponentialRampToValueAtTime(0.0001,now+(saved?0.055:0.105));
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+(saved?0.06:0.11));
+   osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch(e){}};
+  };
+  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
+ }catch(e){}
+}
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceRecognition=null,voiceActive=false,voiceRestartTimer=null,wakeLock=null;
+function voiceStatus(message,live=false){const el=$('voiceStatus');if(!el)return;el.textContent=message;el.className='voiceStatus'+(live?' live':'');}
+function normalizeVoiceText(raw){return String(raw||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();}
+function spokenNumber(raw){
+ const s=normalizeVoiceText(raw).replace(/\b(gram|gramaj|grami|gramlik)\b/g,' ').trim();
+ const digit=s.match(/\b\d{1,3}\b/);if(digit)return Number(digit[0]);
+ const words=s.split(/\s+/).filter(Boolean);
+ const ones={sifir:0,bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9};
+ const tens={on:10,yirmi:20,otuz:30,kirk:40,elli:50,altmis:60,yetmis:70,seksen:80,doksan:90};
+ let totalValue=0,section=0,pending=0,seen=false;
+ for(const w of words){
+  if(Object.prototype.hasOwnProperty.call(ones,w)){pending+=ones[w];seen=true;}
+  else if(Object.prototype.hasOwnProperty.call(tens,w)){pending+=tens[w];seen=true;}
+  else if(w==='yuz'){section+=(pending||1)*100;pending=0;seen=true;}
+  else if(w==='bin'){totalValue+=(section+pending||1)*1000;section=0;pending=0;seen=true;}
+ }
+ return seen?totalValue+section+pending:null;
+}
+function addVoiceMeasurement(value){
+ if(!Number.isInteger(value)||value<0||value>999){playFeedbackTone(false);voiceStatus('Gramaj anlaşılamadı. Sayıyı tek başına tekrar söyle.',true);return;}
+ if(total()>=100){playFeedbackTone(false);voiceStatus('Bu ölçümde 100 kayıt tamamlandı. “Kaydet” diyerek yeni ölçüme geç.',true);return;}
+ const t=$('type').value;
+ if(t==='Bonfile'||t==='Izgara Tava'){
+  let index=-1;
+  if(t==='Bonfile'){if(value>=150&&value<170)index=0;else if(value>=170&&value<190)index=1;else if(value>=190&&value<200)index=2;else if(value>=200&&value<220)index=3;else if(value>=220&&value<=250)index=4;else if(value>250&&value<=300)index=5;else if(value>300)index=6;}
+  else{if(value>=70&&value<90)index=0;else if(value>=90&&value<100)index=1;else if(value>=100&&value<110)index=2;else if(value>=110&&value<120)index=3;else if(value>=120&&value<=130)index=4;else if(value>130&&value<140)index=5;else if(value>=140&&value<=150)index=6;}
+  if(index<0){playFeedbackTone(false);voiceStatus(value+' g, seçili '+t+' aralıklarının dışında. Kayıt eklenmedi.',true);return;}
+  bandCounts[index]=Number(bandCounts[index]||0)+1;history.push({kind:'band',key:String(index)});playFeedbackTone(true);voiceStatus(value+' g → '+bands(t)[index]+' aralığına eklendi.',true);
+ }else{
+  if(value<5||value>25){playFeedbackTone(false);voiceStatus(value+' g, '+t+' için 5–25 g aralığının dışında. Kayıt eklenmedi.',true);return;}
+  values.push(value);history.push({kind:'gram',value});playFeedbackTone(true);voiceStatus(value+' g kaydedildi.',true);
+ }
+ render();
+}
+function selectSupplier(value){$('supplier').value=value;if(value==='Elle Kesim Göğüs Sote'||value==='Elle Kesim But Sote')$('type').value=value;render();}
+function voiceClearDraft(){values=[];bandCounts={};history=[];render();note.textContent='Açık ölçüm temizlendi.';voiceStatus('Açık ölçüm temizlendi.',true);}
+function voiceDeleteAll(){sessions=[];values=[];bandCounts={};history=[];localStorage.removeItem(STORE);render();note.textContent='Tüm kayıtlar silindi.';voiceStatus('Tüm kayıtlar silindi.',true);}
+function processVoiceCommand(raw){
+ const spoken=String(raw||'').trim(),normalized=normalizeVoiceText(spoken);if(!normalized)return;
+ const kgMatch=spoken.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(?:kg|kilo|kilogram)(?:\s|$)/i);if(kgMatch){$('kg').value=kgMatch[1].replace('.',',');render();voiceStatus('KG miktarı '+$('kg').value+' olarak seçildi.',true);return;}
+ // Voice-operable actions. Destructive commands require their full phrase.
+ if(/\b(dinlemeyi durdur|mikrofonu durdur|dinlemeyi kapat)\b/.test(normalized)){stopVoice();return;}
+ if(/\b(tum kayitlari sil|butun kayitlari sil)\b/.test(normalized)){voiceDeleteAll();return;}
+ if(/\b(son kaydedilen olcumu sil|son olcumu sil)\b/.test(normalized)){$('undoSaved').click();return;}
+ if(/\b(acik olcumu temizle|olcumu temizle)\b/.test(normalized)){voiceClearDraft();return;}
+ if(/\b(son dokunusu geri al|geri al|son kaydi sil)\b/.test(normalized)){ $('undo').click();voiceStatus('Son işlem geri alındı.',true);return;}
+ if(/\b(excel indir|excel aktar|exceli indir|raporu indir)\b/.test(normalized)){ $('export').click();voiceStatus('Excel aktarımı başlatıldı.',true);return;}
+ if(/\b(kaydet|kaydi tamamla|olcumu tamamla|bitir|tamamla|yeni olcume gec)\b/.test(normalized)){finishMeasurement();return;}
+ const deleteSessionMatch=normalized.match(/(?:olcum|kayit)\s*(\d+)\s*sil/);
+ if(deleteSessionMatch){const index=Number(deleteSessionMatch[1])-1;if(index>=0&&index<sessions.length){sessions.splice(index,1);localStorage.setItem(STORE,JSON.stringify(sessions));render();voiceStatus((index+1)+'. ölçüm silindi.',true);}else voiceStatus('Bu numarada kayıtlı ölçüm bulunamadı.',true);return;}
+ let selected=[];
+ const supplierAliases=[
+  ['Beypiliç',['beypilic','bey piliç','bey pilic']],['Erpiliç',['erpilic','er piliç','er pilic']],['Aspiliç',['aspilic','as piliç','as pilic']],['Şenpiliç',['senpilic','şen piliç','sen piliç']],['Bupiliç',['bupilic','bu piliç','bu pilic']],['Gedik',['gedik']],['Keskinoğlu',['keskino glu','keskinoğlu']],['Elle Kesim Göğüs Sote',['elle kesim göğüs sote','elle kesim gogus sote','göğüs sote']],['Elle Kesim But Sote',['elle kesim but sote','but sote']]
+ ];
+ for(const [supplier,aliases] of supplierAliases){if(aliases.some(a=>normalized.includes(normalizeVoiceText(a)))){selectSupplier(supplier);selected.push(supplier);break;}}
+ const productAliases=[['Izgara Tava',['izgara tava','ızgara tava','izgara']],['Elle Kesim Göğüs Sote',['elle kesim göğüs sote','elle kesim gogus sote','göğüs sote']],['Elle Kesim But Sote',['elle kesim but sote','but sote']],['Julyen',['julyen','julien']],['Bonfile',['bonfile']],['Sote',['sote']]];
+ for(const [product,aliases] of productAliases){if(aliases.some(a=>new RegExp('(^| )'+normalizeVoiceText(a)+'( |$)').test(normalized))){$('type').value=product;if(product.startsWith('Elle Kesim'))$('supplier').value=product;selected.push(product);break;}}
+ const facilityAliases=[['Gebze',['gebze']],['Ankara',['ankara']]];
+ for(const [v,aliases] of facilityAliases){if(aliases.some(a=>normalized.includes(a))){$('facility').value=v;selected.push(v+' tesisi');break;}}
+ const slaughterhouses=['Osmaneli','Kaynarca','Bolu','Bandırma','Söğütlü','Mudurnu','Akhisar','Uşak'];
+ for(const v of slaughterhouses){if(normalized.includes(normalizeVoiceText(v))){$('slaughterhouse').value=v;selected.push(v+' kesimhane');break;}}
+ if(selected.length){render();voiceStatus(selected.join(' · ')+' seçildi.',true);}
+ // Avoid treating digits in unrelated text as gram values; parse each spoken numeric token or Turkish number phrase.
+ const digitMatches=[...normalized.matchAll(/(?:^|\s)(\d{1,3})(?=\s|$)/g)].map(m=>Number(m[1]));
+ if(digitMatches.length){digitMatches.forEach(n=>addVoiceMeasurement(n));return;}
+ const number=spokenNumber(normalized);
+ if(number!==null){addVoiceMeasurement(number);return;}
+ if(selected.length){voiceStatus(selected.join(' · ')+' seçildi. Gramajı söyle veya “kaydet” de.',true);return;}
+ voiceStatus('Komut anlaşılamadı. Örnek: “Şenpiliç”, “Bolu kesimhane”, “Gebze tesisi”, “120”, “geri al”, “Excel indir”.',true);
+}
+function stopVoice(){voiceActive=false;clearTimeout(voiceRestartTimer);voiceRestartTimer=null;if(window.AndroidVoice&&typeof window.AndroidVoice.stopListening==='function'){try{window.AndroidVoice.stopListening();}catch(e){}}if(voiceRecognition){try{voiceRecognition.stop();}catch(e){}}if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Dinleme kapalı.');}
+window.onNativeSpeechResult=function(text){if(voiceActive)processVoiceCommand(text);};
+window.onNativeSpeechError=function(message){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus(message||'Android ses tanıma başlatılamadı.');};
+async function startVoice(){
+ if(voiceActive)return;unlockFeedbackAudio();voiceActive=true;$('voiceToggle').textContent='Dinlemeyi Durdur';$('voiceToggle').classList.add('stop');voiceStatus('Mikrofon dinliyor. Tedarikçi, ürün, gramaj veya “kaydet” diyebilirsin.',true);
+ // Android uygulamasında Web Speech API yerine yerel Android SpeechRecognizer kullanılır.
+ if(window.AndroidVoice&&typeof window.AndroidVoice.startListening==='function'){
+  try{window.AndroidVoice.startListening();}catch(e){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Android ses tanıma başlatılamadı.');return;}
+  try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}
+  return;
+ }
+ if(!SpeechRecognitionAPI){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Bu tarayıcı sesli girişi desteklemiyor.');return;}
+ if(!voiceRecognition){voiceRecognition=new SpeechRecognitionAPI();voiceRecognition.lang='tr-TR';voiceRecognition.continuous=true;voiceRecognition.interimResults=false;voiceRecognition.maxAlternatives=5;
+  voiceRecognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){let best=e.results[i][0].transcript;for(let j=1;j<e.results[i].length;j++){const alt=e.results[i][j].transcript;if(spokenNumber(alt)!==null||normalizeVoiceText(alt).includes('kaydet')){best=alt;break;}}processVoiceCommand(best);}}};
+  voiceRecognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Mikrofon izni verilmedi. Tarayıcı ayarlarından mikrofon iznini aç.');}else if(e.error!=='no-speech'&&e.error!=='aborted'){voiceStatus('Ses algılamada sorun oluştu; yeniden denenecek.',true);}};
+  voiceRecognition.onend=()=>{if(voiceActive){clearTimeout(voiceRestartTimer);voiceRestartTimer=setTimeout(()=>{if(voiceActive){try{voiceRecognition.start();}catch(err){/* tanıma zaten başlıyorsa sonraki onend yeniden dener */}}},500);}};
+ }
+ try{voiceRecognition.start();}catch(e){if(e.name!=='InvalidStateError'){voiceActive=false;$('voiceToggle').textContent='Dinlemeyi Başlat';$('voiceToggle').classList.remove('stop');voiceStatus('Dinleme başlatılamadı. Tekrar dene.');return;}}
+ try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}
+}
+$('voiceToggle').onclick=()=>voiceActive?stopVoice():startVoice();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&voiceActive&&'wakeLock' in navigator){navigator.wakeLock.request('screen').then(lock=>wakeLock=lock).catch(()=>{});}});
+window.addEventListener('pagehide',()=>{voiceActive=false;clearTimeout(voiceRestartTimer);});
+
+render();
+</script></body></html>
